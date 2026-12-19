@@ -52,23 +52,17 @@ The designated coordinator reads `../fleet/docs/skills/coordinator.md` before pl
 
 ## Gates
 
-- Node version: `.nvmrc` (Node 24).
-- `npm ci --ignore-scripts` and `npm audit --omit=dev --audit-level=high` after manifest changes.
-- `npm run check` for syntax, local module references, and static entry-point contracts.
-- `npm test` for simulation/world invariants and input buffering.
-- `npm run build` for the complete static artifact.
-- `npm run dev` serves localhost:4173; `-- --dist` serves the built output. Stop task-owned servers during cleanup.
-- Gameplay or visual changes need headless browser checks using real keyboard/mouse input and inspected rendered states at 1280×800, 720×560, and 320×640. Check both title actions fit the frame's inner clipping box (excluding borders) and are clickable at 320px and across compact breakpoints at 420px, 421px, 480px, 481px, 560px and 561px (640px height). Simulation tests and state mutation do not replace this gate.
-- In talent, equipment, shop and loot panels, inspect the first named card in the initial clipped view and exercise keyboard scrolling to visible actions at those three viewports. Preserve storage warnings and purchase feedback. Header copy alone does not accept a compact menu.
+- `npm run check` (syntax, local imports, entry-point contract), `npm test` (simulation/world invariants, input buffering, hygiene), `npm run build`, and `npm audit --omit=dev --audit-level=high` after manifest changes.
+- `npm run dev` serves `localhost:4173` (`-- --dist` serves built output); stop task-owned servers during cleanup.
+- Gameplay or visual changes need headless browser checks with real keyboard/mouse input at 1280×800, 720×560, and 320×640, plus title-action fit/clickability across 320, 420, 421, 480, 481, 560, and 561 px (640 px height) and first-card keyboard scrolling in talent/equipment/shop/loot panels.
 
 ## Invariants & boundaries
 
 - `src/game.js` and `src/world.js` are DOM-free; game state follows [the shared design](docs/work/0_emberwake/design.md).
-- Fixed simulation step is 1/120 second with a capped accumulator. Consume action edges once; clear input on pause, blur, and hidden documents.
-- Renderer draws at 640 × 360 with nearest-neighbor scaling and bounded particles. Respect reduced-motion preferences.
-- Audio begins after a user gesture and respects mute/pause. Do not add browser runtime dependencies or external asset fetches.
-- Menus and controls remain keyboard accessible. Debug inspection is read-only; production play uses real controls.
+- Fixed simulation step is 1/120 s with a capped accumulator; consume action edges once and clear input on pause, blur, and hidden documents.
+- Audio begins after a user gesture and respects mute/pause; respect reduced-motion preferences. Zero runtime dependencies, zero external fetches in `src/`, and hidden child spawns in `scripts/` are enforced by `tests/hygiene.test.mjs`.
+- Menus and controls remain keyboard accessible; debug inspection is read-only.
 
 ## Conventions
 
-Use the smallest coherent module change. Plans/reviews live under `docs/work/`; run evidence lives under ignored `output/` or `tmp/`. Preserve authored work and clean only task-owned temporary resources.
+Keep run evidence under ignored `output/` or `tmp/` and clean only task-owned temporary resources.
